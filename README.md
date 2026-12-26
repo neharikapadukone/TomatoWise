@@ -43,6 +43,22 @@ TomatoWise runs 100% client-side inside a single `index.html` file—no backend,
 
 * **TRL 4** — Functional prototype deployed and validated in browser.
 
+## 📸 Screenshots
+### Homepage
+<img width="1841" height="973" alt="homepage" src="https://github.com/user-attachments/assets/b0c04dee-d3dd-4df4-a1cd-e58e472e0645" />
+
+### Today's Pick
+<img width="1813" height="973" alt="1 1" src="https://github.com/user-attachments/assets/11a82dfa-dc1b-4435-b99a-0c7e773a11dd" />
+<img width="1813" height="973" alt="1 2" src="https://github.com/user-attachments/assets/a4a2141f-f666-4698-904d-de284338825a" />
+
+### Worth It?
+<img width="1813" height="973" alt="2 1" src="https://github.com/user-attachments/assets/299c14bc-e9bb-41fc-bc82-1ede314e8325" />
+
+### Pantry
+<img width="1813" height="973" alt="3 1" src="https://github.com/user-attachments/assets/9a5ad491-f9ef-4f51-9996-915b389cf420" />
+<img width="1813" height="973" alt="3 2" src="https://github.com/user-attachments/assets/271d725d-05a6-4f82-85a4-1129fbe9e4c0" />
+
+
 ## 🚀 Future Scope
 
 * Connect to live mandi/retail pricing via Agmarknet (`data.gov.in`) or Gemini Search Grounding for automatic daily price updates.
