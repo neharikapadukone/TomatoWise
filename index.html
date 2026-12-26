@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoWise | Cozy Kitchen Economics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces (warm editorial serif) & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Fraunces', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FFF8EE',
+                        parchment: '#F5EBDC',
+                        crust: '#D9C3A3',
+                        cocoa: '#4A3222',
+                        tomato: {
+                            50: '#FFF1EF',
+                            100: '#FFE0DB',
+                            200: '#FFC2B8',
+                            500: '#E5534B',
+                            600: '#CC3E36',
+                        },
+                        basil: {
+                            50: '#EFFAF3',
+                            100: '#D7F2E1',
+                            500: '#3D9970',
+                            600: '#2E7D5B',
+                        },
+                        cheese: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Cozy tactile card style inspired by Good Pizza, Great Pizza */
+        .cozy-card {
+            background: #FFFFFF;
+            border: 2px solid #E8D8C3;
+            border-radius: 1.5rem;
+            box-shadow: 0 5px 0 #E8D8C3;
+        }
+        .cozy-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .cozy-btn:active {
+            transform: translateY(2px);
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #EFE3D2;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1.5px solid #DECBB0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -7px;
+            background-color: #E5534B;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 0 #B53129;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .tab-panel {
+            animation: fadeUp 0.2s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-cream text-cocoa font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Cozy Header -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b-2 border-crust/60">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <button onclick="showHome()" class="flex items-center gap-2.5 text-left hover:opacity-85 transition">
+                <div class="w-10 h-10 rounded-2xl bg-cheese-100 border-2 border-cheese-500 shadow-[0_3px_0_#D97706] flex items-center justify-center text-xl">
+                    🍅
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-xl leading-none tracking-tight text-cocoa">
+                        Tomato<span class="text-tomato-500">Wise</span>
+                    </h1>
+                    <p class="text-[11px] font-semibold text-cocoa/60 mt-0.5">Buy fresh or swap smart</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-basil-100 border border-basil-500/30 text-basil-600 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-basil-500"></span>
+                    ₹ INR
+                </span>
+                <button onclick="resetAllPrices()" class="cozy-btn text-xs font-bold text-cocoa/70 hover:text-tomato-600 bg-white border-2 border-crust px-3 py-1.5 rounded-xl shadow-[0_2px_0_#D9C3A3]">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Area -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+
+        <!-- ============================================== -->
+        <!-- HOMEPAGE (shown first)                         -->
+        <!-- ============================================== -->
+        <section id="panel-home" class="tab-panel space-y-6 py-4">
+            <div class="cozy-card p-8 sm:p-10 text-center space-y-5 bg-gradient-to-b from-white to-parchment/40">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-cheese-100 border-2 border-cheese-500 shadow-[0_5px_0_#D97706] flex items-center justify-center text-4xl">
+                    🍅
+                </div>
+                <div class="space-y-2 max-w-md mx-auto">
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-cocoa leading-tight tracking-tight">
+                        Are tomatoes worth it today?
+                    </h2>
+                    <p class="text-sm sm:text-base text-cocoa/70">
+                        Compare fresh market prices against smart pantry swaps in seconds.
+                    </p>
+                </div>
+                <button onclick="enterApp('pick')" class="cozy-btn inline-flex items-center gap-2 bg-tomato-500 hover:bg-tomato-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl border-2 border-tomato-600 shadow-[0_4px_0_#B53129]">
+                    Check Today's Price →
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button onclick="enterApp('pick')" class="cozy-btn cozy-card p-5 text-left hover:border-tomato-500/60">
+                    <div class="text-2xl mb-2">🎯</div>
+                    <h3 class="font-display font-bold text-lg text-cocoa">Today's Pick</h3>
+                    <p class="text-xs text-cocoa/70 mt-1">Instant verdict: buy fresh, mix 50/50, or swap.</p>
+                </button>
+                <button onclick="enterApp('worth')" class="cozy-btn cozy-card p-5 text-left hover:border-cheese-500/60">
+                    <div class="text-2xl mb-2">⚖️</div>
+                    <h3 class="font-display font-bold text-lg text-cocoa">Worth It?</h3>
+                    <p class="text-xs text-cocoa/70 mt-1">Side-by-side prices you can edit for your shop.</p>
+                </button>
+                <button onclick="enterApp('pantry')" class="cozy-btn cozy-card p-5 text-left hover:border-basil-500/60">
+                    <div class="text-2xl mb-2">🥫</div>
+                    <h3 class="font-display font-bold text-lg text-cocoa">Pantry</h3>
+                    <p class="text-xs text-cocoa/70 mt-1">Exact swap ratios, storage tips, and nutrition.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Cozy 3-Tab Pill Switcher (hidden on homepage) -->
+        <nav id="app-nav" class="hidden flex items-center gap-2 bg-parchment p-1.5 rounded-2xl border-2 border-crust/80">
+            <button onclick="switchTab('pick')" id="tab-pick" class="cozy-btn flex-1 py-2.5 px-3 rounded-xl font-display font-semibold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all bg-white text-cocoa border-2 border-crust shadow-[0_3px_0_#D9C3A3]">
+                <span>🎯</span> Today's Pick
+            </button>
+            <button onclick="switchTab('worth')" id="tab-worth" class="cozy-btn flex-1 py-2.5 px-3 rounded-xl font-display font-semibold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all text-cocoa/65 hover:text-cocoa border-2 border-transparent">
+                <span>⚖️</span> Worth It?
+            </button>
+            <button onclick="switchTab('pantry')" id="tab-pantry" class="cozy-btn flex-1 py-2.5 px-3 rounded-xl font-display font-semibold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all text-cocoa/65 hover:text-cocoa border-2 border-transparent">
+                <span>🥫</span> Pantry
+            </button>
+        </nav>
+
+        <!-- ============================================== -->
+        <!-- TAB 1: TODAY'S PICK                            -->
+        <!-- ============================================== -->
+        <section id="panel-pick" class="tab-panel hidden space-y-5">
+
+            <!-- Big Verdict Card -->
+            <div id="smartVerdictCard" class="rounded-3xl p-6 border-2 shadow-[0_6px_0_rgba(74,50,34,0.12)] transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="verdictBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                        Smart Verdict
+                    </span>
+                    <span id="verdictDishCost" class="text-xs font-bold opacity-75">Fresh cost: ₹36</span>
+                </div>
+
+                <h2 id="verdictHeadline" class="font-display font-bold text-3xl sm:text-4xl leading-tight tracking-tight mb-2">
+                    Calculating...
+                </h2>
+                <p id="verdictDescription" class="text-sm sm:text-base opacity-90 max-w-2xl leading-relaxed">
+                    Checking today's price against your dish.
+                </p>
+
+                <div class="mt-5 pt-4 border-t-2 border-current/10 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Best Swap</p>
+                        <p id="verdictBestSub" class="font-display font-bold text-lg">—</p>
+                    </div>
+                    <div class="flex items-center gap-5 bg-white/75 px-4 py-2.5 rounded-2xl border-2 border-current/10">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-cocoa/60">Savings</p>
+                            <p id="verdictSavingsAmount" class="font-display font-bold text-xl text-basil-600">₹0</p>
+                        </div>
+                        <div class="h-8 w-px bg-cocoa/15"></div>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-cocoa/60">Percent</p>
+                            <p id="verdictSavingsPct" class="font-display font-bold text-xl text-basil-600">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Card -->
+            <div class="cozy-card p-5 sm:p-6 space-y-6">
+                <!-- Market Price Slider -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label for="tomatoPriceSlider" class="font-display font-semibold text-base sm:text-lg text-cocoa">
+                            Today's Tomato Price
+                        </label>
+                        <div class="flex items-center gap-1 bg-tomato-50 border-2 border-tomato-200 rounded-2xl px-3 py-1">
+                            <span class="text-tomato-600 font-bold text-sm">₹</span>
+                            <input type="number" id="tomatoPriceInput" value="90" min="10" max="300"
+                                class="w-12 bg-transparent text-tomato-600 font-display font-bold text-xl text-right focus:outline-none">
+                            <span class="text-xs font-bold text-tomato-600/75">/ kg</span>
+                        </div>
+                    </div>
+                    <input type="range" id="tomatoPriceSlider" min="20" max="250" step="5" value="90" class="w-full">
+                    <div class="flex justify-between text-[11px] font-bold text-cocoa/50">
+                        <span>₹20 Low</span>
+                        <span>₹80 Normal</span>
+                        <span>₹140 High</span>
+                        <span>₹250 Peak</span>
+                    </div>
+                </div>
+
+                <!-- Quantity + Dish -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t-2 border-parchment">
+                    <!-- Quantity -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-semibold text-sm text-cocoa">How many do you need?</span>
+                            <span id="quantityUnitDisplay" class="text-xs font-bold bg-parchment text-cocoa/80 px-2.5 py-0.5 rounded-full">400g</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1 bg-parchment p-1 rounded-xl border border-crust">
+                                <button onclick="setQuantityMode('count')" id="btnModeCount" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-cocoa shadow-sm">Count</button>
+                                <button onclick="setQuantityMode('grams')" id="btnModeGrams" class="px-2.5 py-1 text-xs font-bold rounded-lg text-cocoa/60">Grams</button>
+                            </div>
+                            <div class="flex-1 flex items-center justify-between bg-cream border-2 border-crust rounded-xl px-2 py-1">
+                                <button onclick="adjustQuantity(-1)" class="w-7 h-7 rounded-lg bg-white border border-crust font-bold text-cocoa hover:bg-parchment">−</button>
+                                <div class="text-center">
+                                    <span id="quantityValue" class="font-display font-bold text-base">4</span>
+                                    <span id="quantityLabel" class="text-[11px] font-semibold text-cocoa/60 ml-0.5">med</span>
+                                </div>
+                                <button onclick="adjustQuantity(1)" class="w-7 h-7 rounded-lg bg-white border border-crust font-bold text-cocoa hover:bg-parchment">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dish Selector -->
+                    <div class="space-y-2.5">
+                        <span class="font-display font-semibold text-sm text-cocoa block">What are you cooking?</span>
+                        <div class="grid grid-cols-2 gap-2" id="dishSelector"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: WORTH IT?                               -->
+        <!-- ============================================== -->
+        <section id="panel-worth" class="tab-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-display font-bold text-2xl text-cocoa">Worth It? Price Compare</h2>
+                    <p class="text-sm text-cocoa/70">Tap any price box to match your local store or Instamart price.</p>
+                </div>
+                <span class="text-xs font-bold bg-white border-2 border-crust px-3 py-1.5 rounded-full">
+                    Fresh: <span id="worthFreshCost" class="text-tomato-600">₹36</span>
+                </span>
+            </div>
+
+            <!-- Substitute Cards Grid -->
+            <div id="substitutesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: PANTRY                                  -->
+        <!-- ============================================== -->
+        <section id="panel-pantry" class="tab-panel hidden space-y-5">
+
+            <!-- Recipe Swap Calculator -->
+            <div class="cozy-card p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-bold text-xl text-cocoa">Quick Swap Ratio</h2>
+                        <p class="text-xs font-medium text-cocoa/65">Exact kitchen measurements for your current dish.</p>
+                    </div>
+                    <select id="swapSelect" onchange="updateRecipeSwap()" class="bg-cream border-2 border-crust text-cocoa text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-tomato-500"></select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-7 flex items-center justify-between gap-3 bg-cream rounded-2xl p-4 border-2 border-crust/70">
+                        <div class="text-center flex-1">
+                            <div class="text-3xl mb-1">🍅</div>
+                            <p class="text-[10px] font-bold uppercase text-cocoa/50">Instead of</p>
+                            <p id="swapSourceText" class="font-display font-bold text-base text-cocoa">4 medium</p>
+                            <p id="swapSourceSub" class="text-[11px] font-semibold text-cocoa/60">(400g • ₹36)</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-white border-2 border-crust flex items-center justify-center text-tomato-500 font-bold shrink-0">➔</div>
+                        <div class="text-center flex-1">
+                            <div id="swapTargetEmoji" class="text-3xl mb-1">🥫</div>
+                            <p class="text-[10px] font-bold uppercase text-basil-600">Use</p>
+                            <p id="swapTargetText" class="font-display font-bold text-base text-basil-600">160g puree</p>
+                            <p id="swapTargetSub" class="text-[11px] font-semibold text-cocoa/60">(≈ 10.7 tbsp • ₹24)</p>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 bg-cheese-50 border-2 border-cheese-500/30 rounded-2xl p-4">
+                        <p class="font-display font-bold text-sm text-cheese-600 mb-1">💡 Tip for <span id="tipDishName">Curries</span></p>
+                        <p id="swapTipText" class="text-xs sm:text-sm text-cocoa/85 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Storage Tips Mini Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="cozy-card p-4">
+                    <p class="font-display font-bold text-sm text-cocoa mb-1">📦 Store Stem-Down</p>
+                    <p class="text-xs text-cocoa/75 leading-relaxed">Keep ripe tomatoes upside down at room temperature to slow moisture loss.</p>
+                </div>
+                <div class="cozy-card p-4">
+                    <p class="font-display font-bold text-sm text-cocoa mb-1">❄️ Fridge Only When Soft</p>
+                    <p class="text-xs text-cocoa/75 leading-relaxed">Cold temperatures dull flavor; chill only fully ripe ones for 2–3 extra days.</p>
+                </div>
+                <div class="cozy-card p-4">
+                    <p class="font-display font-bold text-sm text-cocoa mb-1">🧊 Freeze Puree Cubes</p>
+                    <p class="text-xs text-cocoa/75 leading-relaxed">When prices drop below ₹40/kg, blend and freeze in ice trays for later.</p>
+                </div>
+            </div>
+
+            <!-- Nutrition Quick-Compare Table -->
+            <div class="cozy-card p-5 overflow-x-auto">
+                <h3 class="font-display font-bold text-lg text-cocoa mb-3">Nutrition & Shelf Life</h3>
+                <table class="w-full text-left border-collapse min-w-[540px]">
+                    <thead>
+                        <tr class="border-b-2 border-parchment text-[11px] font-bold uppercase text-cocoa/50">
+                            <th class="pb-2 pr-3">Ingredient</th>
+                            <th class="pb-2 px-3 w-36">Vit C</th>
+                            <th class="pb-2 px-3 w-36">Lycopene</th>
+                            <th class="pb-2 px-3">Notes</th>
+                            <th class="pb-2 pl-3 text-right">Shelf Life</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nutritionTableBody" class="divide-y divide-parchment text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-5 text-center text-xs font-semibold text-cocoa/50">
+        TomatoWise • Prices are approximate Indian retail averages (editable inline).
+    </footer>
+
+    <script>
+        const DISH_CATEGORIES = [
+            { id: 'curry', name: 'Curries', icon: '🍛', freshRequired: false },
+            { id: 'dal', name: 'Dal / Sambhar', icon: '🍲', freshRequired: false },
+            { id: 'salad', name: 'Salads', icon: '🥗', freshRequired: true },
+            { id: 'pasta', name: 'Pasta', icon: '🍝', freshRequired: false }
+        ];
+
+        const DEFAULT_SUBSTITUTES = [
+            {
+                id: 'puree', name: 'Tomato Puree', emoji: '🥫', defaultPricePerKg: 150, eqGramsPer100gFresh: 40,
+                unitName: 'tbsp', gramsPerUnit: 15, bestFor: ['curry', 'pasta', 'dal'],
+                tips: {
+                    curry: 'Dilute 1:1 with warm water and add a tiny pinch of sugar to balance the tang.',
+                    dal: 'Stir right into the tadka and simmer 2 minutes for a rich base.',
+                    salad: 'Skip for raw salads; best kept for cooked chutneys.',
+                    pasta: 'Add olive oil, garlic, and oregano for an easy marinara.'
+                },
+                nutrition: { vitC: 45, lycopene: 95, additives: 'Moderate Sodium', additiveLevel: 'warn', shelfLife: '6–12 mo' }
+            },
+            {
+                id: 'ketchup', name: 'Paste / Ketchup', emoji: '🧴', defaultPricePerKg: 240, eqGramsPer100gFresh: 25,
+                unitName: 'tbsp', gramsPerUnit: 17, bestFor: ['pasta', 'curry'],
+                tips: {
+                    curry: 'Use sparingly and balance its sweetness with extra chilli powder or lemon.',
+                    dal: 'Emergency swap only—add a splash of lemon or amchur to cut the sweetness.',
+                    salad: 'Only works in quick sweet-tangy dips.',
+                    pasta: 'Great shortcut for desi-style pasta with garlic and chilli flakes.'
+                },
+                nutrition: { vitC: 25, lycopene: 85, additives: 'High Sugar/Salt', additiveLevel: 'high', shelfLife: '6–9 mo' }
+            },
+            {
+                id: 'tamarind', name: 'Tamarind / Imli', emoji: '🫘', defaultPricePerKg: 160, eqGramsPer100gFresh: 8,
+                unitName: 'tsp', gramsPerUnit: 5, bestFor: ['dal', 'curry'],
+                tips: {
+                    curry: 'Soak in warm water, strain, and add Kashmiri chilli powder for red color.',
+                    dal: 'Classic swap for sambhar and dal—deep, bright tang.',
+                    salad: 'Mix with jaggery and roasted cumin for a quick chutney.',
+                    pasta: 'Not recommended for Italian sauces.'
+                },
+                nutrition: { vitC: 15, lycopene: 0, additives: 'Natural', additiveLevel: 'good', shelfLife: '12+ mo' }
+            },
+            {
+                id: 'curd', name: 'Curd / Yogurt', emoji: '🥣', defaultPricePerKg: 70, eqGramsPer100gFresh: 55,
+                unitName: 'tbsp', gramsPerUnit: 15, bestFor: ['curry', 'dal'],
+                tips: {
+                    curry: 'Whisk smooth and add on low heat so it does not curdle.',
+                    dal: 'Works nicely in kadhi-style dals with curry leaves.',
+                    salad: 'Use as a cooling raita-style dressing.',
+                    pasta: 'Gives a creamy white-sauce feel instead of tomato.'
+                },
+                nutrition: { vitC: 10, lycopene: 0, additives: 'Probiotic', additiveLevel: 'good', shelfLife: '3–5 days' }
+            },
+            {
+                id: 'amchur', name: 'Amchur / Kokum', emoji: '🌿', defaultPricePerKg: 400, eqGramsPer100gFresh: 4,
+                unitName: 'tsp', gramsPerUnit: 3, bestFor: ['dal', 'curry'],
+                tips: {
+                    curry: 'Add at the end for bright tang; thicken gravy with onion paste.',
+                    dal: 'A pinch transforms plain dal without changing the color.',
+                    salad: 'Great sprinkled over cucumber and onion chaat.',
+                    pasta: 'Not recommended for pasta sauces.'
+                },
+                nutrition: { vitC: 35, lycopene: 0, additives: 'Natural', additiveLevel: 'good', shelfLife: '12+ mo' }
+            },
+            {
+                id: 'bellpepper', name: 'Red Bell Pepper', emoji: '🫑', defaultPricePerKg: 200, eqGramsPer100gFresh: 75,
+                unitName: 'med', gramsPerUnit: 120, bestFor: ['pasta', 'salad', 'curry'],
+                tips: {
+                    curry: 'Roast, blend, and add a squeeze of lemon for tang and color.',
+                    dal: 'Blend roasted pepper with lemon juice for a gourmet tadka.',
+                    salad: 'Best crunchy fresh swap—dice finely with lime juice.',
+                    pasta: 'Roasted red pepper sauce is velvety, sweet, and vibrant.'
+                },
+                nutrition: { vitC: 100, lycopene: 30, additives: 'Fresh', additiveLevel: 'good', shelfLife: '7–10 days' }
+            }
+        ];
+
+        let state = {
+            activeTab: 'pick',
+            tomatoPricePerKg: 90,
+            quantityMode: 'count',
+            countValue: 4,
+            gramsValue: 400,
+            dishId: 'curry',
+            selectedSwapId: 'puree',
+            substitutes: DEFAULT_SUBSTITUTES.map(s => ({ ...s, currentPricePerKg: s.defaultPricePerKg }))
+        };
+
+        function getTotalFreshGrams() {
+            return state.quantityMode === 'count' ? state.countValue * 100 : state.gramsValue;
+        }
+        function formatINR(val) {
+            return '₹' + Number(val).toFixed(2).replace(/\.00$/, '');
+        }
+
+        function showHome() {
+            document.getElementById('panel-home').classList.remove('hidden');
+            document.getElementById('app-nav').classList.add('hidden');
+            ['pick', 'worth', 'pantry'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+            });
+        }
+
+        function enterApp(tab) {
+            document.getElementById('panel-home').classList.add('hidden');
+            document.getElementById('app-nav').classList.remove('hidden');
+            switchTab(tab);
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['pick', 'worth', 'pantry'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'cozy-btn flex-1 py-2.5 px-3 rounded-xl font-display font-semibold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all bg-white text-cocoa border-2 border-crust shadow-[0_3px_0_#D9C3A3]';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'cozy-btn flex-1 py-2.5 px-3 rounded-xl font-display font-semibold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all text-cocoa/65 hover:text-cocoa border-2 border-transparent';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('tomatoPriceSlider');
+            const input = document.getElementById('tomatoPriceInput');
+
+            slider.addEventListener('input', (e) => {
+                state.tomatoPricePerKg = Number(e.target.value);
+                input.value = state.tomatoPricePerKg;
+                renderAll();
+            });
+            input.addEventListener('input', (e) => {
+                const val = Math.max(10, Math.min(300, Number(e.target.value) || 0));
+                state.tomatoPricePerKg = val;
+                slider.value = Math.min(250, Math.max(20, val));
+                renderAll();
+            });
+
+            const sel = document.getElementById('swapSelect');
+            sel.innerHTML = state.substitutes.map(s => `<option value="${s.id}">${s.emoji} ${s.name}</option>`).join('');
+            sel.value = state.selectedSwapId;
+
+            renderDishSelector();
+            renderAll();
+        });
+
+        function resetAllPrices() {
+            state.tomatoPricePerKg = 90;
+            state.quantityMode = 'count';
+            state.countValue = 4;
+            state.gramsValue = 400;
+            state.dishId = 'curry';
+            state.selectedSwapId = 'puree';
+
+            document.getElementById('tomatoPriceSlider').value = 90;
+            document.getElementById('tomatoPriceInput').value = 90;
+            document.getElementById('swapSelect').value = 'puree';
+            state.substitutes.forEach((s, i) => s.currentPricePerKg = DEFAULT_SUBSTITUTES[i].defaultPricePerKg);
+
+            renderDishSelector();
+            renderAll();
+        }
+
+        function setQuantityMode(mode) {
+            state.quantityMode = mode;
+            const btnCount = document.getElementById('btnModeCount');
+            const btnGrams = document.getElementById('btnModeGrams');
+            if (mode === 'count') {
+                btnCount.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-cocoa shadow-sm';
+                btnGrams.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-cocoa/60';
+                state.countValue = Math.max(1, Math.round(state.gramsValue / 100));
+            } else {
+                btnGrams.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-cocoa shadow-sm';
+                btnCount.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-cocoa/60';
+                state.gramsValue = state.countValue * 100;
+            }
+            renderAll();
+        }
+
+        function adjustQuantity(delta) {
+            if (state.quantityMode === 'count') {
+                state.countValue = Math.max(1, Math.min(20, state.countValue + delta));
+                state.gramsValue = state.countValue * 100;
+            } else {
+                state.gramsValue = Math.max(50, Math.min(2000, state.gramsValue + delta * 50));
+                state.countValue = Math.max(1, Math.round(state.gramsValue / 100));
+            }
+            renderAll();
+        }
+
+        function selectDish(dishId) {
+            state.dishId = dishId;
+            renderDishSelector();
+            renderAll();
+        }
+
+        function updateSubPrice(id, newPrice) {
+            const sub = state.substitutes.find(s => s.id === id);
+            if (sub) {
+                sub.currentPricePerKg = Math.max(1, Number(newPrice) || 0);
+                renderAll();
+            }
+        }
+
+        function renderDishSelector() {
+            document.getElementById('dishSelector').innerHTML = DISH_CATEGORIES.map(d => {
+                const active = state.dishId === d.id;
+                return `
+                    <button onclick="selectDish('${d.id}')" class="cozy-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 ${
+                        active
+                        ? 'bg-tomato-50 border-tomato-500 text-tomato-600 shadow-[0_2px_0_#E5534B]'
+                        : 'bg-cream border-crust text-cocoa/75 hover:bg-parchment'
+                    }">
+                        <span>${d.icon}</span> ${d.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            const freshGrams = getTotalFreshGrams();
+            const freshCost = (freshGrams / 1000) * state.tomatoPricePerKg;
+
+            document.getElementById('quantityUnitDisplay').textContent = `${freshGrams}g`;
+            document.getElementById('worthFreshCost').textContent = formatINR(freshCost);
+            document.getElementById('quantityValue').textContent = state.quantityMode === 'count' ? state.countValue : state.gramsValue;
+            document.getElementById('quantityLabel').textContent = state.quantityMode === 'count' ? 'med' : 'g';
+
+            const computedSubs = state.substitutes.map(sub => {
+                const eqGrams = (freshGrams / 100) * sub.eqGramsPer100gFresh;
+                const cost = (eqGrams / 1000) * sub.currentPricePerKg;
+                const savings = freshCost - cost;
+                const savingsPct = freshCost > 0 ? (savings / freshCost) * 100 : 0;
+                return { ...sub, eqGrams, cost, savings, savingsPct, isBestForDish: sub.bestFor.includes(state.dishId) };
+            });
+
+            renderVerdict(freshCost, computedSubs);
+            renderSubstitutesGrid(freshCost, computedSubs);
+            updateRecipeSwap();
+            renderNutritionTable();
+        }
+
+        function renderVerdict(freshCost, computedSubs) {
+            const card = document.getElementById('smartVerdictCard');
+            const badge = document.getElementById('verdictBadge');
+            const headline = document.getElementById('verdictHeadline');
+            const desc = document.getElementById('verdictDescription');
+            const suitable = computedSubs.filter(s => s.isBestForDish).sort((a, b) => a.cost - b.cost);
+            const best = suitable[0] || computedSubs.sort((a, b) => a.cost - b.cost)[0];
+            const dish = DISH_CATEGORIES.find(d => d.id === state.dishId);
+            const p = state.tomatoPricePerKg;
+
+            document.getElementById('verdictDishCost').textContent = `Fresh cost: ${formatINR(freshCost)}`;
+            document.getElementById('verdictBestSub').textContent = `${best.emoji} ${best.name}`;
+
+            if (p <= 60) {
+                card.className = 'rounded-3xl p-6 border-2 border-basil-500 bg-basil-50 text-cocoa shadow-[0_6px_0_#3D9970] transition-all';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-basil-500 text-white';
+                badge.textContent = '✅ Buy Fresh';
+                headline.textContent = 'Stick with fresh!';
+                desc.textContent = `At ₹${p}/kg, fresh tomatoes are great value for ${dish.name.toLowerCase()}.`;
+            } else if (p <= 115 && !dish.freshRequired) {
+                card.className = 'rounded-3xl p-6 border-2 border-cheese-500 bg-cheese-50 text-cocoa shadow-[0_6px_0_#D97706] transition-all';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cheese-500 text-white';
+                badge.textContent = '⚖️ Mix 50 / 50';
+                headline.textContent = 'Go half-and-half';
+                desc.textContent = `Use half fresh tomatoes and stretch with ${best.name} to keep flavor high and cost down.`;
+            } else if (dish.freshRequired && p > 115) {
+                card.className = 'rounded-3xl p-6 border-2 border-cheese-500 bg-cheese-50 text-cocoa shadow-[0_6px_0_#D97706] transition-all';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cheese-600 text-white';
+                badge.textContent = '🥗 Texture Alert';
+                headline.textContent = 'Swap Red Pepper';
+                desc.textContent = `For ${dish.name.toLowerCase()}, skip cooked puree—use less tomato or dice in Red Bell Pepper.`;
+            } else {
+                card.className = 'rounded-3xl p-6 border-2 border-tomato-500 bg-tomato-50 text-cocoa shadow-[0_6px_0_#CC3E36] transition-all';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-tomato-500 text-white';
+                badge.textContent = '🔄 Use Substitute';
+                headline.textContent = `Switch to ${best.name}!`;
+                desc.textContent = `At ₹${p}/kg, swapping to ${best.name} saves money on your ${dish.name.toLowerCase()}.`;
+            }
+
+            const amtEl = document.getElementById('verdictSavingsAmount');
+            const pctEl = document.getElementById('verdictSavingsPct');
+            if (best.savings > 0) {
+                amtEl.textContent = formatINR(best.savings);
+                amtEl.className = 'font-display font-bold text-xl text-basil-600';
+                pctEl.textContent = `${Math.round(best.savingsPct)}%`;
+                pctEl.className = 'font-display font-bold text-xl text-basil-600';
+            } else {
+                amtEl.textContent = `+${formatINR(Math.abs(best.savings))}`;
+                amtEl.className = 'font-display font-bold text-xl text-tomato-600';
+                pctEl.textContent = 'Higher';
+                pctEl.className = 'font-display font-bold text-base text-tomato-600';
+            }
+        }
+
+        function renderSubstitutesGrid(freshCost, computedSubs) {
+            const sorted = [...computedSubs].sort((a, b) => a.cost - b.cost);
+            document.getElementById('substitutesGrid').innerHTML = sorted.map(s => {
+                const isCheaper = s.savings > 1;
+                const badgeClass = isCheaper ? 'bg-basil-100 text-basil-600' : s.savings >= -2 ? 'bg-cheese-100 text-cheese-600' : 'bg-tomato-100 text-tomato-600';
+                const badgeText = isCheaper ? `Save ${formatINR(s.savings)}` : s.savings >= -2 ? 'Same cost' : `+${formatINR(Math.abs(s.savings))}`;
+                const unitCount = (s.eqGrams / s.gramsPerUnit).toFixed(1).replace(/\.0$/, '');
+
+                return `
+                    <div class="cozy-card p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">${s.emoji}</span>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-cocoa leading-tight">${s.name}</h3>
+                                    <span class="text-[10px] font-bold ${s.isBestForDish ? 'text-basil-600' : 'text-cocoa/45'}">
+                                        ${s.isBestForDish ? '★ Great match' : 'Partial match'}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${badgeText}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-cream rounded-xl px-3 py-1.5 border border-crust/70">
+                            <span class="text-xs font-semibold text-cocoa/65">Price / kg</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-xs font-bold text-cocoa/50">₹</span>
+                                <input type="number" value="${s.currentPricePerKg}" min="1" max="2000"
+                                    onchange="updateSubPrice('${s.id}', this.value)"
+                                    class="w-14 bg-white border border-crust rounded-lg px-1.5 py-0.5 text-right text-sm font-bold text-cocoa focus:outline-none focus:border-tomato-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="bg-parchment/70 rounded-xl p-2">
+                                <p class="text-[10px] font-bold uppercase text-cocoa/50">Need</p>
+                                <p class="font-display font-bold text-sm">${Math.round(s.eqGrams)}g</p>
+                                <p class="text-[10px] text-cocoa/60">≈ ${unitCount} ${s.unitName}</p>
+                            </div>
+                            <div class="bg-parchment/70 rounded-xl p-2">
+                                <p class="text-[10px] font-bold uppercase text-cocoa/50">Cost</p>
+                                <p class="font-display font-bold text-sm">${formatINR(s.cost)}</p>
+                                <p class="text-[10px] text-cocoa/60">vs ${formatINR(freshCost)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRecipeSwap() {
+            const sel = document.getElementById('swapSelect');
+            state.selectedSwapId = sel.value;
+            const sub = state.substitutes.find(s => s.id === state.selectedSwapId);
+            const dish = DISH_CATEGORIES.find(d => d.id === state.dishId);
+            const freshGrams = getTotalFreshGrams();
+            const freshCount = (freshGrams / 100).toFixed(1).replace(/\.0$/, '');
+            const freshCost = (freshGrams / 1000) * state.tomatoPricePerKg;
+            const eqGrams = (freshGrams / 100) * sub.eqGramsPer100gFresh;
+            const unitCount = (eqGrams / sub.gramsPerUnit).toFixed(1).replace(/\.0$/, '');
+            const subCost = (eqGrams / 1000) * sub.currentPricePerKg;
+
+            document.getElementById('swapSourceText').textContent = `${freshCount} medium`;
+            document.getElementById('swapSourceSub').textContent = `(${freshGrams}g • ${formatINR(freshCost)})`;
+            document.getElementById('swapTargetEmoji').textContent = sub.emoji;
+            document.getElementById('swapTargetText').textContent = `${Math.round(eqGrams)}g ${sub.name.split(' ')[0]}`;
+            document.getElementById('swapTargetSub').textContent = `(≈ ${unitCount} ${sub.unitName} • ${formatINR(subCost)})`;
+            document.getElementById('tipDishName').textContent = dish.name;
+            document.getElementById('swapTipText').textContent = sub.tips[state.dishId] || sub.tips.curry;
+        }
+
+        function renderNutritionTable() {
+            const freshRow = { name: 'Fresh Tomatoes', emoji: '🍅', nutrition: { vitC: 70, lycopene: 75, additives: 'Natural', additiveLevel: 'good', shelfLife: '4–7 days' } };
+            document.getElementById('nutritionTableBody').innerHTML = [freshRow, ...state.substitutes].map(item => {
+                const n = item.nutrition;
+                const badge = n.additiveLevel === 'good' ? 'bg-basil-100 text-basil-600' : n.additiveLevel === 'warn' ? 'bg-cheese-100 text-cheese-600' : 'bg-tomato-100 text-tomato-600';
+                return `
+                    <tr>
+                        <td class="py-2.5 pr-3 font-bold text-cocoa whitespace-nowrap">${item.emoji} ${item.name}</td>
+                        <td class="py-2.5 px-3"><div class="h-2 bg-parchment rounded-full overflow-hidden"><div class="h-full bg-cheese-500 rounded-full" style="width:${n.vitC}%"></div></div></td>
+                        <td class="py-2.5 px-3"><div class="h-2 bg-parchment rounded-full overflow-hidden"><div class="h-full bg-tomato-500 rounded-full" style="width:${n.lycopene}%"></div></div></td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${n.additives}</span></td>
+                        <td class="py-2.5 pl-3 text-right font-semibold text-cocoa/75 whitespace-nowrap">${n.shelfLife}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
